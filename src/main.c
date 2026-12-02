@@ -13,7 +13,8 @@ int main() {
     printf("Could not convert negative integer to binary \n");
     return 1;
   }
-
+  
+  if (dec == 0) printf("0 \n");
 
   while (dec != 0) {
     if (dec % 2 == 0){
