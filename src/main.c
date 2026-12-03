@@ -1,3 +1,4 @@
+
 #include <ctype.h>
 #include <errno.h>
 #include <stdio.h>
@@ -51,6 +52,61 @@ void bin_to_decimal(char bin[]) {
     free(rev);
 }
 
+int decimal_to_hex(long value) {
+    char hex[64]="";
+   if (value < 0) {
+      fprintf(stderr, "Error: Could not convert negative integer to binary \n.");
+     return 1;
+   }
+
+   if (value == 0) {
+     printf("0 \n");
+     return 0;
+   }
+
+   while (value != 0) {
+       int res =  value % 16;
+       if  (res > 9) {
+           switch (res) {
+               case 10:
+                   strcat(hex, "a");
+                   break;
+               case 11:
+                   strcat(hex, "b");
+                   break;
+               case 12:
+                   strcat(hex, "c");
+                   break;
+               case 13:
+                   strcat(hex,  "d");
+                   break;
+               case 14:
+                   strcat(hex, "e");
+                   break;
+               case 15:
+                   strcat(hex, "f");
+                   break;
+           }
+
+           } else {
+               char str[2];
+               snprintf(str, sizeof(str), "%d", res);
+               strcat(hex, str);
+           }
+       value = value / 16;
+       }
+   char *rev; rev = strrev(hex);
+   if (rev == NULL || rev[0] == '\0') {
+     fprintf(stderr, "Error: String is either NULL or empty.");
+     return 1;
+   }
+
+   printf("%s\n", rev);
+   free(rev);
+   return 0;
+
+}
+
 void help_text() {
     char *intended_use = "usage: tobi_c [-r] value";
     printf("%s \n", intended_use);
@@ -77,12 +133,22 @@ int main(int argc, char *argv[]) {
   }
 
 if (strcmp(argv[1],"-r") == 0) {
+    if (strcmp(argv[2], "-hx") == 0) {
+
+    }
     if (argv[2] == NULL) {
         fprintf(stderr, "Error: Missing binary value to convert. \n");
         return 1;
     }
     bin_to_decimal(argv[2]);
-    } else {
+    } else if (strcmp(argv[1],"-hx") == 0) {
+        if (argv[2] == NULL) {
+            fprintf(stderr, "Error: Missing binary value to convert. \n");
+            return 1;
+        }
+        dec = strtol(argv[2], &endptr, 10);
+        decimal_to_hex(dec);
+    }  else {
         dec = strtol(argv[1], &endptr, 10);
         if (input == endptr) {
             fprintf(stderr, "Error: Inputed value could not be processed. \n");
