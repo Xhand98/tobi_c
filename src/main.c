@@ -123,6 +123,49 @@ void hex_to_decimal(char hex[]) {
     free(rev);
 }
 
+int decimal_to_oct(long value) {
+    char oct[64]="";
+   if (value < 0) {
+      fprintf(stderr, "Error: Could not convert negative integer to binary \n.");
+     return 1;
+   }
+
+   if (value == 0) {
+     printf("0 \n");
+     return 0;
+   }
+
+   while (value != 0) {
+       int res =  value % 8;
+
+               char str[2];
+               snprintf(str, sizeof(str), "%d", res);
+               strcat(oct, str);
+
+       value = value / 8;
+       }
+   char *rev; rev = strrev(oct);
+   if (rev == NULL || rev[0] == '\0') {
+     fprintf(stderr, "Error: String is either NULL or empty.");
+     return 1;
+   }
+
+   printf("%s\n", rev);
+   free(rev);
+   return 0;
+
+}
+
+void oct_to_decimal(char oct[]) {
+    char *rev; rev = strrev(oct);
+    long value = 0;
+    for (unsigned long i = 0 ; i < strlen(oct); i++) {
+     value += pow(8, i) * (rev[i] - '0');
+    }
+    printf("%ld \n", value);
+    free(rev);
+}
+
 void help_text() {
     char *intended_use = "usage: tobi_c [-r] value";
     printf("%s \n", intended_use);
@@ -154,13 +197,20 @@ if (strcmp(argv[1],"-r") == 0) {
             fprintf(stderr, "Error: Missing hexadecimal value to convert. \n");
             return 1;
         }
-        // hex_to_decimal(argv[3]);
+        hex_to_decimal(argv[3]);
+    }
+    if (strcmp(argv[2], "-ot") == 0) {
+        if (argv[3] == NULL) {
+            fprintf(stderr, "Error: Missing hexadecimal value to convert. \n");
+            return 1;
+        }
+        hex_to_decimal(argv[3]);
     }
     if (argv[3] == NULL) {
         fprintf(stderr, "Error: Missing binary value to convert. \n");
         return 1;
     }
-    hex_to_decimal(argv[3]);
+    bin_to_decimal(argv[3]);
     } else if (strcmp(argv[1],"-hx") == 0) {
         if (argv[2] == NULL) {
             fprintf(stderr, "Error: Missing binary value to convert. \n");
@@ -168,6 +218,13 @@ if (strcmp(argv[1],"-r") == 0) {
         }
         dec = strtol(argv[2], &endptr, 10);
         decimal_to_hex(dec);
+    } else if (strcmp(argv[1],"-ot") == 0) {
+        if (argv[2] == NULL) {
+            fprintf(stderr, "Error: Missing binary value to convert. \n");
+            return 1;
+        }
+        dec = strtol(argv[2], &endptr, 10);
+        decimal_to_oct(dec);
     }  else {
         dec = strtol(argv[1], &endptr, 10);
         if (input == endptr) {
