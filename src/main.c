@@ -42,7 +42,7 @@ int decimal_to_bi(long value) {
 void bin_to_decimal(char bin[]) {
     char *rev; rev = strrev(bin);
     long value = 0;
-    for (int i = 0 ; i < strlen(bin); i++) {
+    for (unsigned long i = 0 ; i < strlen(bin); i++) {
         if (rev[i] == '1') {
         value += pow(2, i);
         }
@@ -69,7 +69,7 @@ void help_text() {
 int main(int argc, char *argv[]) {
   char *endptr;
   char input[50];
-  char bin[sizeof(long) * CHAR_BIT + 1] = "";
+  //char bin[sizeof(long) * CHAR_BIT + 1] = "";
   long dec = 0;
   if (argc == 1) {
       help_text();
