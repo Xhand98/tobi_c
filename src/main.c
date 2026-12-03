@@ -107,6 +107,22 @@ int decimal_to_hex(long value) {
 
 }
 
+void hex_to_decimal(char hex[]) {
+    char *rev; rev = strrev(hex);
+    long value = 0;
+    for (unsigned long i = 0 ; i < strlen(hex); i++) {
+        if (rev[i] == 'a') value += pow(16, i) * 10;
+        else if (rev[i] == 'b') value += pow(16, i) * 11;
+        else if (rev[i] == 'c') value += pow(16, i) * 12;
+        else if (rev[i] == 'd') value += pow(16, i) * 13;
+        else if (rev[i] == 'e') value += pow(16, i) * 14;
+        else if (rev[i] == 'f') value += pow(16, i) * 15;
+        else { value += pow(16, i) * (rev[i] - '0'); }
+    }
+    printf("%ld \n", value);
+    free(rev);
+}
+
 void help_text() {
     char *intended_use = "usage: tobi_c [-r] value";
     printf("%s \n", intended_use);
@@ -134,13 +150,17 @@ int main(int argc, char *argv[]) {
 
 if (strcmp(argv[1],"-r") == 0) {
     if (strcmp(argv[2], "-hx") == 0) {
-
+        if (argv[3] == NULL) {
+            fprintf(stderr, "Error: Missing hexadecimal value to convert. \n");
+            return 1;
+        }
+        // hex_to_decimal(argv[3]);
     }
-    if (argv[2] == NULL) {
+    if (argv[3] == NULL) {
         fprintf(stderr, "Error: Missing binary value to convert. \n");
         return 1;
     }
-    bin_to_decimal(argv[2]);
+    hex_to_decimal(argv[3]);
     } else if (strcmp(argv[1],"-hx") == 0) {
         if (argv[2] == NULL) {
             fprintf(stderr, "Error: Missing binary value to convert. \n");
