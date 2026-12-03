@@ -1,5 +1,7 @@
 
+#include <errno.h>
 #include <ctype.h>
+#include <stdbool.h>
 #include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -185,65 +187,43 @@ void help_text() {
 }
 
 int main(int argc, char *argv[]) {
-  char *endptr;
-  char input[50];
-  //char bin[sizeof(long) * CHAR_BIT + 1] = "";
-  long dec = 0;
-  if (argc == 1) {
-      help_text();
-      return 0;
-  }
+    bool reverse = false;
+    bool hex = false;
+    bool oct = false;
+    char *value = NULL;
+    for (int i = 1; i < argc; i ++) {
+        if (strcmp(argv[i],"-r") == 0) { reverse = true; }
+        else if (strcmp(argv[i], "-hx") == 0) { hex = true; }
+        else if (strcmp(argv[i], "-ot") == 0) { oct = true; }
 
-if (strcmp(argv[1],"-r") == 0) {
-    if (strcmp(argv[2], "-hx") == 0) {
-        if (argv[3] == NULL) {
-            fprintf(stderr, "Error: Missing hexadecimal value to convert. \n");
-            return 1;
-        }
-        return hex_to_decimal(argv[3]);
+        else if (strcmp(argv[i], "-h") == 0 || strcmp(argv[i], "--help") == 0) { help_text(); return 0; }
+        else if (argv[i][0] == '-' && argv[i][1] != '\0') {
+                    fprintf(stderr, "Unknown option: %s\n", argv[i]);
+                    return 1;
+                }
+        else { if (value != NULL) { fprintf(stderr, "Error: Can't have more than 2 values.. \n");} else {value = argv[i];}}
     }
-    if (strcmp(argv[2], "-ot") == 0) {
-        if (argv[3] == NULL) {
-            fprintf(stderr, "Error: Missing hexadecimal value to convert. \n");
-            return 1;
-        }
-        return oct_to_decimal(argv[3]);
-    }
-    if (argv[3] == NULL) {
-        fprintf(stderr, "Error: Missing binary value to convert. \n");
+    if (value == NULL) {
+        fprintf(stderr, "Error: Only one value is allowed. \n");
+        help_text();
         return 1;
     }
-    bin_to_decimal(argv[3]);
-    } else if (strcmp(argv[1],"-hx") == 0) {
-        if (argv[2] == NULL) {
-            fprintf(stderr, "Error: Missing binary value to convert. \n");
-            return 1;
-        }
-        dec = strtol(argv[2], &endptr, 10);
-        decimal_to_hex(dec);
-    } else if (strcmp(argv[1],"-ot") == 0) {
-        if (argv[2] == NULL) {
-            fprintf(stderr, "Error: Missing binary value to convert. \n");
-            return 1;
-        }
-        dec = strtol(argv[2], &endptr, 10);
-        decimal_to_oct(dec);
-    }  else {
-        dec = strtol(argv[1], &endptr, 10);
-        if (input == endptr) {
-            fprintf(stderr, "Error: Inputed value could not be processed. \n");
-            return 1;
-        }
-        if (errno == ERANGE) {
-            fprintf(stderr, "Error: Inputed value too large for program. \n");
-            return 1;
-        }
-        while (isspace((unsigned char)*endptr)) {
-            endptr++;
-        }
-        return decimal_to_bi(dec);
-      }
 
+    if (reverse) {
+        if (hex) { hex_to_decimal(value);}
+        else if (oct) {oct_to_decimal(value);}
+        else {bin_to_decimal(value);}
+        return 0;
+    }
+    errno = 0;
 
-  return 0;
+  char *endptr = NULL;
+  long dec = strtol(value, &endptr, 10);
+  if (endptr == value || *endptr != '\0' || errno == ERANGE) {
+    fprintf(stderr, "Error: invalid decimal value.\n");
+    return 1;
+  }
+  if (hex) { return decimal_to_hex(dec);}
+  else if (oct) { return decimal_to_oct(dec);}
+  else { return decimal_to_bi(dec); }
 }
