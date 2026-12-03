@@ -51,34 +51,52 @@ void bin_to_decimal(char bin[]) {
     free(rev);
 }
 
+void help_text() {
+    char *intended_use = "usage: tobi_c [-r] value";
+    printf("%s \n", intended_use);
+
+    //usage: at [-q x] [-f file] [-m] time
+    //       at -c job [job ...]
+    //       at [-f file] -t [[CC]YY]MMDDhhmm[.SS]
+    //       at -r job [job ...]
+    //       at -l -q queuename
+    //       at -l [job ...]
+    //       atq [-q x] [-v]
+    //       atrm job [job ...]
+    //       batch [-f file] [-m]
+}
+
 int main(int argc, char *argv[]) {
   char *endptr;
   char input[50];
   char bin[sizeof(long) * CHAR_BIT + 1] = "";
   long dec = 0;
-  if (argc < 2) {
-      fprintf(stderr, "Error: Expected usage: %s <value>.\n", argv[1]);
-      return 1;
-  } else {
-      if (strcmp(argv[1],"-r") == 0) {
-        bin_to_decimal(argv[2]);
-      } else {
-          dec = strtol(argv[1], &endptr, 10);
-          if (input == endptr) {
-             fprintf(stderr, "Error: Inputed value could not be processed. \n");
+  if (argc == 1) {
+      help_text();
+      return 0;
+  }
+
+if (strcmp(argv[1],"-r") == 0) {
+    if (argv[2] == NULL) {
+        fprintf(stderr, "Error: Missing binary value to convert. \n");
+        return 1;
+    }
+    bin_to_decimal(argv[2]);
+    } else {
+        dec = strtol(argv[1], &endptr, 10);
+        if (input == endptr) {
+            fprintf(stderr, "Error: Inputed value could not be processed. \n");
             return 1;
-          }
-          if (errno == ERANGE) {
+        }
+        if (errno == ERANGE) {
             fprintf(stderr, "Error: Inputed value too large for program. \n");
             return 1;
-          }
-
-          while (isspace((unsigned char)*endptr)) {
+        }
+        while (isspace((unsigned char)*endptr)) {
             endptr++;
-          }
-          return decimal_to_bi(dec);
+        }
+        return decimal_to_bi(dec);
       }
-  }
 
 
   return 0;
