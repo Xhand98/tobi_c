@@ -1,3 +1,5 @@
+#include <ctype.h>
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -5,11 +7,34 @@
 #include "string_utils.h"
 
 int main() {
-  int dec;
-  char bin[INT_MAX] = "";
-  scanf("%d", &dec);
+  char *endptr;
+  char input[50];
+  char bin[sizeof(long) * CHAR_BIT + 1] = "";
+  if (fgets(input, sizeof(input), stdin) == NULL) {
+    return 1;
+  }
+  errno = 0;
+  long dec = strtol(input, &endptr, 10);
+  if (input == endptr) {
+     fprintf(stderr, "Error: Inputed value could not be processed. \n");
+    return 1;
+  }
+  if (errno == ERANGE) {
+    fprintf(stderr, "Error: Inputed value too large for program. \n");
+    return 1;
+  }
+
+  while (isspace((unsigned char)*endptr)) {
+    endptr++;
+  }
+   if (*endptr != '\0') {
+    fprintf(stderr, "Error: Found unexpected end character.\n.");
+    return 1;
+  }
+
+
   if (dec < 0) {
-    printf("Could not convert negative integer to binary \n");
+     fprintf(stderr, "Error: Could not convert negative integer to binary \n.");
     return 1;
   }
   
