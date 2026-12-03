@@ -40,7 +40,7 @@ int decimal_to_bi(long value) {
    return 0;
 }
 
-void bin_to_decimal(char bin[]) {
+int bin_to_decimal(char bin[]) {
     char *rev; rev = strrev(bin);
     long value = 0;
     for (unsigned long i = 0 ; i < strlen(bin); i++) {
@@ -50,6 +50,7 @@ void bin_to_decimal(char bin[]) {
     }
     printf("%ld \n", value);
     free(rev);
+    return 0;
 }
 
 int decimal_to_hex(long value) {
@@ -107,7 +108,7 @@ int decimal_to_hex(long value) {
 
 }
 
-void hex_to_decimal(char hex[]) {
+int hex_to_decimal(char hex[]) {
     char *rev; rev = strrev(hex);
     long value = 0;
     for (unsigned long i = 0 ; i < strlen(hex); i++) {
@@ -121,6 +122,7 @@ void hex_to_decimal(char hex[]) {
     }
     printf("%ld \n", value);
     free(rev);
+    return 0;
 }
 
 int decimal_to_oct(long value) {
@@ -156,7 +158,7 @@ int decimal_to_oct(long value) {
 
 }
 
-void oct_to_decimal(char oct[]) {
+int oct_to_decimal(char oct[]) {
     char *rev; rev = strrev(oct);
     long value = 0;
     for (unsigned long i = 0 ; i < strlen(oct); i++) {
@@ -164,6 +166,7 @@ void oct_to_decimal(char oct[]) {
     }
     printf("%ld \n", value);
     free(rev);
+    return 0;
 }
 
 void help_text() {
@@ -197,14 +200,14 @@ if (strcmp(argv[1],"-r") == 0) {
             fprintf(stderr, "Error: Missing hexadecimal value to convert. \n");
             return 1;
         }
-        hex_to_decimal(argv[3]);
+        return hex_to_decimal(argv[3]);
     }
     if (strcmp(argv[2], "-ot") == 0) {
         if (argv[3] == NULL) {
             fprintf(stderr, "Error: Missing hexadecimal value to convert. \n");
             return 1;
         }
-        hex_to_decimal(argv[3]);
+        return oct_to_decimal(argv[3]);
     }
     if (argv[3] == NULL) {
         fprintf(stderr, "Error: Missing binary value to convert. \n");
