@@ -5,7 +5,7 @@
 
 local tobi = mbs.create_executable("tobi")
 
+tobi:add_include_directory("include")
+
 tobi:add_source_file("src/main.c", "main_obj")
 tobi:add_source_file("src/string_utils.c", "string_utils_obj")
-
-tobi:add_include_directory("include")
