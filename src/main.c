@@ -6,15 +6,16 @@
 #include <limits.h>
 #include "string_utils.h"
 
-int main() {
+int main(int argc, char *argv[]) {
   char *endptr;
   char input[50];
   char bin[sizeof(long) * CHAR_BIT + 1] = "";
-  if (fgets(input, sizeof(input), stdin) == NULL) {
-    return 1;
+  long dec = 0;
+  if (argc < 2) {
+      fprintf(stderr, "Error: Expected usage: %s <value>.\n", argv[1]);
+      return 1;
   }
-  errno = 0;
-  long dec = strtol(input, &endptr, 10);
+   dec = strtol(argv[1], &endptr, 10);
   if (input == endptr) {
      fprintf(stderr, "Error: Inputed value could not be processed. \n");
     return 1;
@@ -37,7 +38,7 @@ int main() {
      fprintf(stderr, "Error: Could not convert negative integer to binary \n.");
     return 1;
   }
-  
+
   if (dec == 0) {
     printf("0 \n");
     return 0;
