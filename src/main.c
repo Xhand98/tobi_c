@@ -10,11 +10,11 @@
 #include <limits.h>
 #include "string_utils.h"
 
-int decimal_to_bi(long value) {
+char * decimal_to_bin(long value) {
     char bin[64]="";
    if (value < 0) {
       fprintf(stderr, "Error: Could not convert negative integer to binary \n.");
-     return 1;
+     // return 1;
    }
 
    if (value == 0) {
@@ -34,15 +34,15 @@ int decimal_to_bi(long value) {
    char *rev; rev = strrev(bin);
    if (rev == NULL || rev[0] == '\0') {
      fprintf(stderr, "Error: String is either NULL or empty.");
-     return 1;
+     // return 1;
    }
 
-   printf("%s\n", rev);
-   free(rev);
-   return 0;
+   // printf("%s\n", rev);
+
+   return rev;
 }
 
-int bin_to_decimal(char bin[]) {
+long binary_to_dec(char bin[]) {
     char *rev; rev = strrev(bin);
     long value = 0;
     for (unsigned long i = 0 ; i < strlen(bin); i++) {
@@ -50,16 +50,14 @@ int bin_to_decimal(char bin[]) {
         value += pow(2, i);
         }
     }
-    printf("%ld \n", value);
-    free(rev);
-    return 0;
+    return value;
 }
 
-int decimal_to_hex(long value) {
+char * decimal_to_hex(long value) {
     char hex[64]="";
    if (value < 0) {
       fprintf(stderr, "Error: Could not convert negative integer to binary \n.");
-     return 1;
+     // return 1;
    }
 
    if (value == 0) {
@@ -101,16 +99,15 @@ int decimal_to_hex(long value) {
    char *rev; rev = strrev(hex);
    if (rev == NULL || rev[0] == '\0') {
      fprintf(stderr, "Error: String is either NULL or empty.");
-     return 1;
+     // return 1;
    }
 
    printf("%s\n", rev);
-   free(rev);
-   return 0;
+   return rev;
 
 }
 
-int hex_to_decimal(char hex[]) {
+char * hex_to_bin(char hex[]) {
     char *rev; rev = strrev(hex);
     long value = 0;
     for (unsigned long i = 0 ; i < strlen(hex); i++) {
@@ -122,16 +119,16 @@ int hex_to_decimal(char hex[]) {
         else if (rev[i] == 'f') value += pow(16, i) * 15;
         else { value += pow(16, i) * (rev[i] - '0'); }
     }
-    printf("%ld \n", value);
-    free(rev);
-    return 0;
+    // printf("%ld \n", value);
+    // free(rev);
+    return decimal_to_bin(value);
 }
 
-int decimal_to_oct(long value) {
+char * decimal_to_oct(long value) {
     char oct[64]="";
    if (value < 0) {
       fprintf(stderr, "Error: Could not convert negative integer to binary \n.");
-     return 1;
+     // return 1;
    }
 
    if (value == 0) {
@@ -151,24 +148,23 @@ int decimal_to_oct(long value) {
    char *rev; rev = strrev(oct);
    if (rev == NULL || rev[0] == '\0') {
      fprintf(stderr, "Error: String is either NULL or empty.");
-     return 1;
+     // return 1;
    }
 
    printf("%s\n", rev);
-   free(rev);
-   return 0;
+   return rev;
 
 }
 
-int oct_to_decimal(char oct[]) {
+char * oct_to_bin(char oct[]) {
     char *rev; rev = strrev(oct);
     long value = 0;
     for (unsigned long i = 0 ; i < strlen(oct); i++) {
      value += pow(8, i) * (rev[i] - '0');
     }
-    printf("%ld \n", value);
-    free(rev);
-    return 0;
+    // printf("%ld \n", value);
+    // free(rev);
+    return decimal_to_bin(value);
 }
 
 void help_text() {
@@ -190,12 +186,13 @@ int main(int argc, char *argv[]) {
     bool reverse = false;
     bool hex = false;
     bool oct = false;
+    bool decimal = false;
     char *value = NULL;
     for (int i = 1; i < argc; i ++) {
         if (strcmp(argv[i],"-r") == 0) { reverse = true; }
         else if (strcmp(argv[i], "-hx") == 0) { hex = true; }
         else if (strcmp(argv[i], "-ot") == 0) { oct = true; }
-
+        else if (strcmp(argv[i], "-d") == 0) { decimal = true; }
         else if (strcmp(argv[i], "-h") == 0 || strcmp(argv[i], "--help") == 0) { help_text(); return 0; }
         else if (argv[i][0] == '-' && argv[i][1] != '\0') {
                     fprintf(stderr, "Unknown option: %s\n", argv[i]);
@@ -209,21 +206,27 @@ int main(int argc, char *argv[]) {
         return 1;
     }
 
+    if (decimal) {
+        if (hex) { printf("%lu \n", binary_to_dec(hex_to_bin(value)));}
+        else if (oct) {printf("%lu \n", binary_to_dec(oct_to_bin(value)));}
+        else {printf("%lu \n", binary_to_dec(value));}
+    }
+
     if (reverse) {
-        if (hex) { hex_to_decimal(value);}
-        else if (oct) {oct_to_decimal(value);}
-        else {bin_to_decimal(value);}
+        if (hex) { printf("%s \n", hex_to_bin(value));}
+        else if (oct) { printf("%s \n", oct_to_bin(value));}
+        else {printf("%s \n", hex_to_bin(value));}
         return 0;
     }
     errno = 0;
 
-  char *endptr = NULL;
-  long dec = strtol(value, &endptr, 10);
-  if (endptr == value || *endptr != '\0' || errno == ERANGE) {
-    fprintf(stderr, "Error: invalid decimal value.\n");
-    return 1;
-  }
-  if (hex) { return decimal_to_hex(dec);}
-  else if (oct) { return decimal_to_oct(dec);}
-  else { return decimal_to_bi(dec); }
+    char *endptr = NULL;
+    long dec = strtol(value, &endptr, 10);
+    if (endptr == value || *endptr != '\0' || errno == ERANGE) {
+        fprintf(stderr, "Error: invalid decimal value.\n");
+        return 1;
+    }
+    if (hex) { printf("%s \n", decimal_to_hex(dec)) ;}
+    else if (oct) {  printf("%s \n", decimal_to_oct(dec));}
+    else { printf("%s \n", decimal_to_bin(dec)); }
 }
